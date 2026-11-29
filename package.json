@@ -1,0 +1,16 @@
+{
+  "name": "sudoku-worker",
+  "version": "1.0.0",
+  "description": "Sudoku game and solver as a Cloudflare Worker",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "tsc",
+    "deploy": "wrangler deploy",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "wrangler": "^4.164.0"
+  }
+}
