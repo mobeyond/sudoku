@@ -327,6 +327,7 @@ const HTML_TEMPLATE = `
   <button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button>
   <button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button>
   <button id="clear">Clear</button>
+  <button id="revert" disabled>Revert</button>
   <button id="check">Check</button>
   <button id="solve">Solve</button>
   <button id="new">New</button>
@@ -336,7 +337,7 @@ const HTML_TEMPLATE = `
   <select id="difficulty">
     <option value="easy">Easy</option>
     <option value="medium">Medium</option>
-    <option value="hard">Hard</option>
+    <option value="hard" selected>Hard</option>
   </select>
 </div>
 <div class="difficulty">
@@ -349,14 +350,26 @@ var N = 9;
 var board = null;
 var givens = null;
 var puzzleId = 0;
-var currentDifficulty = "easy";
+var currentDifficulty = "hard";
 var selected = null;
 var selectedNum = null;
 var flashCells = {};
 var grid = document.getElementById("grid");
 var startTime = Date.now();
+var fillHistory = [];
 var HS_KEY = "sudoku_highscores_v1";
 var HS_LIMIT = 10;
+
+
+function pushHistory(r, c, prev) {
+  fillHistory.push({ r: r, c: c, prev: prev });
+  updateRevertButton();
+}
+
+function updateRevertButton() {
+  var btn = document.getElementById("revert");
+  if (btn) btn.disabled = fillHistory.length === 0;
+}
 
 function loadScores() {
   try {
@@ -539,6 +552,8 @@ async function startNewGame(difficulty) {
   puzzleId++;
   selected = null;
   selectedNum = null;
+  fillHistory = [];
+  updateRevertButton();
   document.getElementById("difficulty").value = currentDifficulty;
   refresh();
   setStatus(difficultyLabel(currentDifficulty) + " • Puzzle " + puzzleId);
@@ -550,6 +565,7 @@ document.querySelectorAll("[data-n]").forEach(function (btn) {
     var n = parseInt(btn.getAttribute("data-n"), 10);
     var r = selected[0], c = selected[1];
     if (givens && givens[r] && givens[r][c]) return;
+    pushHistory(r, c, board[r][c]);
     board[r][c] = n;
     selectedNum = n;
     refresh();
@@ -560,9 +576,23 @@ document.getElementById("clear").addEventListener("click", async function () {
   if (selected === null) return;
   var r = selected[0], c = selected[1];
   if (givens && givens[r] && givens[r][c]) return;
+  if (board[r][c] !== 0) pushHistory(r, c, board[r][c]);
   board[r][c] = 0;
   selectedNum = null;
   refresh();
+});
+
+document.getElementById("revert").addEventListener("click", function () {
+  if (!fillHistory.length) return;
+  var last = fillHistory.pop();
+  board[last.r][last.c] = last.prev;
+  selected = [last.r, last.c];
+  selectedNum = board[last.r][last.c] || null;
+  refresh();
+  updateRevertButton();
+  setStatus(fillHistory.length
+    ? "Reverted. " + fillHistory.length + " step" + (fillHistory.length === 1 ? "" : "s") + " remaining."
+    : "Back to the starting board.");
 });
 
 document.getElementById("check").addEventListener("click", async function () {
