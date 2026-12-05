@@ -288,13 +288,14 @@ const HTML_TEMPLATE = `
 <html>
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧩</text></svg>">
 <title>Sudoku</title>
 <style>
-  body { background:#0f0f1a; color:#e8e8f0; font-family: ui-monospace, monospace; text-align:center; padding:16px; }
+  body { background:#0f0f1a; color:#e8e8f0; font-family: ui-monospace, monospace; text-align:center; padding:16px 10px; max-width:520px; margin:0 auto; }
   h2 { font-weight:normal; }
-  #grid { display:grid; grid-template-columns: repeat(9, 44px); grid-auto-rows: 44px; gap:2px; justify-content:center; margin-top:8px; }
-  .cell { width:44px; height:44px; background:#1c1c30; color:#e8e8f0; border:1px solid #3a3a55; font-size:20px; cursor:pointer; box-sizing:border-box; }
+  #grid { display:grid; grid-template-columns: repeat(9, min(10vw, 46px)); grid-auto-rows: min(10vw, 46px); gap:2px; justify-content:center; margin-top:8px; }
+  .cell { width:min(10vw, 46px); height:min(10vw, 46px); background:#1c1c30; color:#e8e8f0; border:1px solid #3a3a55; font-size:clamp(14px, 3.6vw, 20px); cursor:pointer; box-sizing:border-box; touch-action:manipulation; }
   .cell.sel { background:#315; outline:2px solid #6cf; }
   .cell.given { background:#26264a; color:#9ec9ff; }
   .cell.filled { background:#1a2a3a; color:#9fff9f; }
@@ -303,10 +304,13 @@ const HTML_TEMPLATE = `
   .cell.hl { background:#274; }
   .cell.flash { background:#b33; color:#fff; animation: flashbg 0.7s ease-in-out infinite alternate; }
   @keyframes flashbg { from { background:#b33; } to { background:#c44; } }
-  .numpad { margin-top:14px; display:flex; gap:6px; justify-content:center; align-items:center; flex-wrap:wrap; }
-  .numpad button { font-size:16px; padding:8px 12px; }
-  .numpad button:disabled { opacity:0.35; text-decoration: line-through; }
+  .numpad { margin-top:12px; display:flex; flex-wrap:nowrap; gap:6px; justify-content:center; align-items:stretch; }
+  .numpad button { flex:1 1 0; min-width:0; font-size:clamp(16px, 4.5vw, 22px); font-weight:bold; padding:0; min-height:52px; touch-action:manipulation; }
+  .actions { margin-top:8px; display:flex; gap:6px; justify-content:center; align-items:stretch; }
+  .actions button { flex:1 1 0; min-width:0; min-height:46px; font-size:13px; touch-action:manipulation; }
+  .numpad button:disabled, .actions button:disabled { opacity:0.35; text-decoration: line-through; }
   .numpad button.active { background:#315; outline:2px solid #6cf; }
+  button { background:#2a2a40; color:#e8e8f0; border:1px solid #3a3a55; border-radius:6px; cursor:pointer; }
   .difficulty { margin-top:10px; font-size:14px; display:flex; gap:6px; align-items:center; justify-content:center; }
   .difficulty select { background:#1c1c30; color:#e8e8f0; border:1px solid #3a3a55; padding:4px 8px; font-size:14px; }
   #status { margin-top:14px; min-height:22px; font-size:14px; white-space:pre; }
@@ -326,6 +330,8 @@ const HTML_TEMPLATE = `
   <button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button>
   <button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button>
   <button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button>
+</div>
+<div class="actions">
   <button id="clear">Clear</button>
   <button id="revert" disabled>Revert</button>
   <button id="check">Check</button>
