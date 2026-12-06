@@ -292,28 +292,32 @@ const HTML_TEMPLATE = `
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧩</text></svg>">
 <title>Sudoku</title>
 <style>
-  body { background:#0f0f1a; color:#e8e8f0; font-family: ui-monospace, monospace; text-align:center; padding:16px 10px; max-width:520px; margin:0 auto; }
-  h2 { font-weight:normal; }
-  #grid { display:grid; grid-template-columns: repeat(9, min(10vw, 46px)); grid-auto-rows: min(10vw, 46px); gap:2px; justify-content:center; margin-top:8px; }
-  .cell { width:min(10vw, 46px); height:min(10vw, 46px); background:#1c1c30; color:#e8e8f0; border:1px solid #3a3a55; font-size:clamp(14px, 3.6vw, 20px); cursor:pointer; box-sizing:border-box; touch-action:manipulation; }
-  .cell.sel { background:#315; outline:2px solid #6cf; }
-  .cell.given { background:#26264a; color:#9ec9ff; }
-  .cell.filled { background:#1a2a3a; color:#9fff9f; }
-  .cell.sepv { border-right:2px solid #888; }
-  .cell.sep-h { border-bottom:2px solid #888; }
-  .cell.hl { background:#274; }
+  body { background:radial-gradient(1200px 700px at 50% -10%, #1d1d32 0%, #0f0f1a 60%) fixed; color:#e8e8f0; font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace; font-variant-numeric: tabular-nums; text-align:center; padding:16px 10px; max-width:520px; margin:0 auto; }
+  h2 { font-weight:600; font-size:1.35rem; letter-spacing:0.35em; text-transform:uppercase; text-indent:0.35em; color:#cfd2e8; text-shadow:0 2px 8px rgba(0,0,0,.55); margin:8px 0 2px; }
+  #grid { display:grid; grid-template-columns: repeat(9, min(10vw, 46px)); grid-auto-rows: min(10vw, 46px); gap:2px; justify-content:center; margin-top:12px; padding:6px; background:#14142a; border:1px solid #2c2c48; border-radius:10px; box-shadow:0 6px 22px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.03); }
+  .cell { width:min(10vw, 46px); height:min(10vw, 46px); background:#1c1c30; color:#e8e8f0; border:1px solid #2e2e4a; font-size:clamp(15px, 3.8vw, 21px); font-weight:700; line-height:1; text-shadow:0 1px 2px rgba(0,0,0,.65); border-radius:2px; cursor:pointer; box-sizing:border-box; touch-action:manipulation; transition: background .12s ease, box-shadow .12s ease, transform .06s ease; }
+  .cell:active { transform:scale(.94); }
+  .cell.sel { background:#2b2b4d; box-shadow:inset 0 0 0 2px #6cf, 0 0 12px rgba(102,204,255,.45); }
+  .cell.given { background:#26264a; color:#a9cdf5; font-weight:700; }
+  .cell.filled { background:#16283a; color:#7cf7b2; }
+  .cell.sepv { border-right:2px solid #8a8aa6; }
+  .cell.sep-h { border-bottom:2px solid #8a8aa6; }
+  .cell.hl { background:#25334d; box-shadow:inset 0 0 0 1px #4a6a8a; }
   .cell.flash { background:#b33; color:#fff; animation: flashbg 0.7s ease-in-out infinite alternate; }
-  @keyframes flashbg { from { background:#b33; } to { background:#c44; } }
-  .numpad { margin-top:12px; display:flex; flex-wrap:nowrap; gap:6px; justify-content:center; align-items:stretch; }
-  .numpad button { flex:1 1 0; min-width:0; font-size:clamp(16px, 4.5vw, 22px); font-weight:bold; padding:0; min-height:52px; touch-action:manipulation; }
-  .actions { margin-top:8px; display:flex; gap:6px; justify-content:center; align-items:stretch; }
-  .actions button { flex:1 1 0; min-width:0; min-height:46px; font-size:13px; touch-action:manipulation; }
-  .numpad button:disabled, .actions button:disabled { opacity:0.35; text-decoration: line-through; }
-  .numpad button.active { background:#315; outline:2px solid #6cf; }
-  button { background:#2a2a40; color:#e8e8f0; border:1px solid #3a3a55; border-radius:6px; cursor:pointer; }
+  @keyframes flashbg { from { background:#b33; } to { background:#d24a4a; } }
+  button { background:linear-gradient(#38385c, #262642); color:#eef0fa; border:1px solid #4c4c6e; border-radius:9px; cursor:pointer; font-family:inherit; font-variant-numeric:tabular-nums; letter-spacing:.01em; box-shadow:0 2px 5px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.09); transition:transform .07s ease, box-shadow .12s ease, filter .12s ease; }
+  button:not(:disabled):hover { filter:brightness(1.18); border-color:#63638c; box-shadow:0 3px 9px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12); }
+  button:not(:disabled):active { transform:translateY(2px) scale(.96); box-shadow:0 1px 3px rgba(0,0,0,.55), inset 0 1px 3px rgba(0,0,0,.5); filter:brightness(.94); }
+  .numpad { margin-top:14px; display:flex; flex-wrap:nowrap; gap:6px; justify-content:center; align-items:stretch; }
+  .numpad button { flex:1 1 0; min-width:0; font-size:clamp(17px, 4.6vw, 23px); font-weight:800; padding:0; min-height:54px; touch-action:manipulation; }
+  .actions { margin-top:9px; display:flex; gap:6px; justify-content:center; align-items:stretch; }
+  .actions button { flex:1 1 0; min-width:0; min-height:48px; font-size:13px; font-weight:600; padding:0 4px; touch-action:manipulation; }
+  .numpad button:disabled, .actions button:disabled { opacity:0.35; text-decoration: line-through; box-shadow:none; }
+  .numpad button.active { background:linear-gradient(#2e4a6b, #1e3350); box-shadow:inset 0 0 0 2px #6cf, 0 0 12px rgba(102,204,255,.45); filter:none; }
   .difficulty { margin-top:10px; font-size:14px; display:flex; gap:6px; align-items:center; justify-content:center; }
-  .difficulty select { background:#1c1c30; color:#e8e8f0; border:1px solid #3a3a55; padding:4px 8px; font-size:14px; }
-  #status { margin-top:14px; min-height:22px; font-size:14px; white-space:pre; }
+  .difficulty select { background:#20203a; color:#e8e8f0; border:1px solid #4c4c6e; padding:8px 10px; font-size:14px; border-radius:9px; box-shadow:inset 0 1px 3px rgba(0,0,0,.5); }
+  .difficulty select:focus, button:focus-visible, .cell:focus-visible { outline:2px solid #6cf; outline-offset:2px; }
+  #status { margin-top:14px; min-height:24px; font-size:15px; font-weight:600; letter-spacing:.02em; white-space:pre-wrap; text-shadow:0 1px 3px rgba(0,0,0,.6); color:#e9ecfa; }
 .hs-panel { margin-top:14px; display:none; background:#1c1c30; border:1px solid #3a3a55; border-radius:6px; padding:10px 14px; font-size:13px; text-align:left; }
 .hs-row { display:flex; gap:14px; padding:2px 0; color:#c8c8d8; }
 .hs-diff { font-weight:bold; color:#9ec9ff; width:52px; }
@@ -635,10 +639,16 @@ document.getElementById("solve").addEventListener("click", async function () {
 });
 
 document.getElementById("new").addEventListener("click", async function () {
+  if (!window.confirm("Start a new game? Your current progress will be lost.")) return;
   await startNewGame(currentDifficulty);
 });
 
 document.getElementById("difficulty").addEventListener("change", async function () {
+  if (this.value === currentDifficulty) return;
+  if (!window.confirm("Switch to " + difficultyLabel(this.value) + "? The current puzzle will be discarded.")) {
+    this.value = currentDifficulty; // restore the previous selection
+    return;
+  }
   await startNewGame(this.value);
 });
 
@@ -671,7 +681,7 @@ function parseBoardBody(body: any): number[][] | null {
 function jsonResponse(obj: any, status = 200): Response {
   return new Response(JSON.stringify(obj), {
     status,
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 }
 
@@ -683,7 +693,10 @@ export default {
     if (path === "/" || path === "/index.html") {
       return new Response(HTML_TEMPLATE, {
         status: 200,
-        headers: { "Content-Type": "text/html; charset=utf-8" },
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "public, max-age=0, must-revalidate",
+        },
       });
     }
 
@@ -697,7 +710,15 @@ export default {
             error: `Unknown difficulty "${difficulty}". Expected easy, medium or hard.`,
           }, 400);
         }
-        const puzzle = makePuzzle(difficulty);
+        let puzzle: number[][];
+        try {
+          puzzle = makePuzzle(difficulty);
+        } catch (genErr) {
+          return jsonResponse({
+            ok: false,
+            error: "Puzzle generation failed. Please try again.",
+          }, 500);
+        }
         const givens = puzzle.map((row) => row.map((val) => val !== 0));
         const givensCount = puzzle.flat().filter((v) => v !== 0).length;
         return jsonResponse({ board: puzzle, givens, difficulty, givens_count: givensCount });

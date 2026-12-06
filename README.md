@@ -1,148 +1,112 @@
-# Sudoku - TypeScript Cloudflare Worker
+# Sudoku — TypeScript Cloudflare Worker
 
-A complete Sudoku game with backtracking solver, puzzle generation, and interactive web UI, ported from Python to TypeScript for deployment on Cloudflare Workers/Pages.
+A complete, stateless Sudoku game with MRV backtracking solver, uniqueness-checked puzzle
+generation, an interactive mobile-friendly UI, high-score tracking and a Revert history —
+deployed as a Cloudflare Worker.
 
 ## Features
 
-- **Backtracking Sudoku Solver** - Uses MRV (Minimum Remaining Values) heuristic for efficient solving
-- **Puzzle Generation** - Generate puzzles at easy, medium, or hard difficulty
-- **Interactive Web UI** - Clickable grid, numpad input, conflict highlighting
-- **Multiple Sample Puzzles** - 3 pre-built puzzles with unique solutions
+- **Backtracking solver** — MRV (Minimum Remaining Values) heuristic
+- **Puzzle generation** — easy / medium / hard, each puzzle verified to have exactly one solution
+- **Interactive UI** — clickable grid, 1–9 number row, clearly separated action row, conflict flashing
+- **High scores** — time from starting a new game to a win, top-10 per difficulty (local storage)
+- **Revert history** — step back through the last fills/clears, back to the starting board
+- **Mobile-first layout** — responsive grid, touch-sized targets, viewport meta
+- **Stateless API** — no server-side game state; nothing to expire or reset mid-game
 
 ## Architecture
 
 ```
-├── worker.ts          # Core logic + FetchEvent handler
-├── vite.config.ts     # Vite build config (optional)
+├── worker.ts          # Core logic + embedded HTML/JS + FetchEvent handler
 ├── tsconfig.json      # TypeScript config
 ├── package.json       # Dependencies & scripts
+├── wrangler.toml      # Wrangler config
+├── test/              # node --test suite (20 tests)
 └── README.md          # This file
 ```
 
+The game logic and the entire front end ship from a single file (`worker.ts`) served by the
+worker; the page loads and plays without any state on the server.
+
 ## Quick Start (Local Development)
 
-### Using Wrangler (Recommended)
-
 ```bash
-# Install wrangler CLI
-npm install -g wrangler
-
-# Initialize and link worker
-wrangler login
-wrangler init --name sudoku-worker --typescript --yes
-
-# Replace src/index.ts with worker.ts contents
-```
-
-### Using Vite for Local Testing
-
-```bash
-# Install dependencies
 npm install
-
-# Start dev server
-npm run dev
+npm test        # run test suite
+npm run dev     # wrangler dev (local server)
 ```
 
-## Deployment to Cloudflare
-
-### Method 1: Wrangler (Direct Worker)
+## Deployment
 
 ```bash
-# Build
-npm run build
-
-# Deploy
-npx wrangler publish
+npx wrangler login
+npm run deploy  # wrangler deploy
 ```
 
-### Method 2: Cloudflare Pages (Static + Worker)
-
-1. Push code to GitHub
-2. In Cloudflare Pages, create a new project
-3. Set `wrangler.json` as build settings (or use the built output)
-4. Or use Pages with a static build from Vite
-
-### Using Cloudflare Build API (Programmatic)
-
-```bash
-npx @cloudflare/workers-types@latest
-npx wrangler rules create --name sudoku --type worker --javascript --outdir .
-```
+Live at https://<your-subdomain>.workers.dev
 
 ## API Endpoints
 
+All endpoints are JSON; only 3 routes exist.
+
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/state` | Get current game state |
-| POST | `/api/new` | Generate new puzzle |
-| POST | `/api/set` | Set cell value |
-| POST | `/api/clear` | Clear a cell |
-| POST | `/api/check` | Check for conflicts |
-| POST | `/api/solve` | Get solution |
+| GET | `/` | Serves the game page |
+| POST | `/api/new` | `{ difficulty }` → fresh unique puzzle `{ board, givens, difficulty, givens_count }` |
+| POST | `/api/check` | `{ board }` → `{ conflicts, won, filled }` |
+| POST | `/api/solve` | `{ board }` → `{ solution }` |
 
-### API Usage Example
+### Examples
 
 ```bash
-# Get current state
-curl http://your-worker.com/api/state
-
-# Generate new puzzle
-curl -X POST http://your-worker.com/api/new \
+# Generate a new puzzle (hard)
+curl -X POST https://<your-subdomain>.workers.dev/api/new \
   -H "Content-Type: application/json" \
   -d '{"difficulty":"hard"}'
 
-# Set a cell value
-curl -X POST http://your-worker.com/api/set \
+# Check a board
+curl -X POST https://<your-subdomain>.workers.dev/api/check \
   -H "Content-Type: application/json" \
-  -d '{"r":0,"c":1,"v":3}'
+  -d '{"board":[[5,3,0,0,7,0,0,0,0], ...]}'
 
-# Clear a cell
-curl -X POST http://your-worker.com/api/clear \
+# Solve a board
+curl -X POST https://<your-subdomain>.workers.dev/api/solve \
   -H "Content-Type: application/json" \
-  -d '{"r":2,"c":4}'
-
-# Check board
-curl -X POST http://your-worker.com/api/check \
-  -H "Content-Type: application/json" \
-  -d '{"action":"check"}'
-
-# Solve puzzle
-curl -X POST http://your-worker.com/api/solve \
-  -H "Content-Type: application/json" \
-  -d '{"action":"solve"}'
+  -d '{"board":[[5,3,0,0,7,0,0,0,0], ...]}'
 ```
 
 ## Browser API
 
-The HTML page supports:
-
-- **Click cells** to select them
-- **Click number buttons** to fill selected cell
-- **Click "Clear"** to remove number from selected cell
-- **Click "Check"** to verify no conflicts
-- **Click "Solve"** to get the solution
-- **Click "New"** to generate a fresh puzzle
-- **Difficulty selector** to change puzzle difficulty
+- **Click cells** to select; **1–9 row** to fill; **Clear** to empty; **Revert** to step back
+- **Check** verifies no conflicts (flashes conflicts)
+- **Solve** prints the solution in the status line
+- **New** starts a new puzzle (asks for confirmation)
+- **High Scores** toggles the per-difficulty leaderboard (time from game start to win)
+- **Difficulty selector** switches difficulty (asks for confirmation)
 
 ## Code Highlights
 
-### MRV Heuristic
-The solver uses Minimum Remaining Values - always picks the cell with the fewest possible values, making it highly efficient for Sudoku.
+### MRV solver
+Always picks the empty cell with the fewest legal values — fast for any solvable board.
 
-### 3x3 Box Validation
-All Sudoku rules enforced: no repeated numbers in rows, columns, or 3×3 boxes.
-
-### Lazy Pool Loading
-Puzzles are cached in a thread-safe pool to ensure instant "New" button response without re-generation.
+### Uniqueness-checked generation
+Cells are removed one at a time while `countSolutions(puzzle, 2) === 1` holds, so generated
+puzzles always have exactly one solution.
 
 ## Performance
 
-- Solver can solve a 9×9 Sudoku in **< 1ms** (average case)
-- Puzzle generation with uniqueness check: **~5-20ms**
-- Memory footprint: **< 100KB** (including pool)
-- HTTP requests: **< 50ms** latency
+- Solver: typically single-digit ms
+- Generation with uniqueness check: typically ~5–20ms per puzzle
+
+## Tests
+
+```bash
+npm test
+```
+
+Runs the `node --test` suite covering puzzle generation, solving, conflicts, win detection,
+and the HTTP handler.
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).
