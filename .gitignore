@@ -3,3 +3,13 @@ node_modules/
 __pycache__/
 *.log
 .DS_Store
+
+# Cloudflare / local secrets — never commit
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+.npmrc
+*.pem
+*.key
+.wranglertmp/
