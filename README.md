@@ -43,7 +43,8 @@ npx wrangler login
 npm run deploy  # wrangler deploy
 ```
 
-Live at https://<your-subdomain>.workers.dev
+The deployed URL is your own `*.workers.dev` subdomain from the deploy output
+(kept out of this file on purpose — see the note below).
 
 ## API Endpoints
 
@@ -58,22 +59,31 @@ All endpoints are JSON; only 3 routes exist.
 
 ### Examples
 
+Set your own worker URL once, then the examples work as-is:
+
 ```bash
+export WORKER="https://<your-subdomain>.workers.dev"
+
 # Generate a new puzzle (hard)
-curl -X POST https://<your-subdomain>.workers.dev/api/new \
+curl -X POST "$WORKER/api/new" \
   -H "Content-Type: application/json" \
   -d '{"difficulty":"hard"}'
 
 # Check a board
-curl -X POST https://<your-subdomain>.workers.dev/api/check \
+curl -X POST "$WORKER/api/check" \
   -H "Content-Type: application/json" \
   -d '{"board":[[5,3,0,0,7,0,0,0,0], ...]}'
 
 # Solve a board
-curl -X POST https://<your-subdomain>.workers.dev/api/solve \
+curl -X POST "$WORKER/api/solve" \
   -H "Content-Type: application/json" \
   -d '{"board":[[5,3,0,0,7,0,0,0,0], ...]}'
 ```
+
+> The live hostname is intentionally not committed here. Anyone who deploys
+> this worker gets their own `*.workers.dev` URL; keeping it out of the repo
+> avoids advertising the deployed endpoint (and its Cloudflare subdomain) to
+> crawlers and scanners.
 
 ## Browser API
 
