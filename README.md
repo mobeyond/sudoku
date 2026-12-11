@@ -4,6 +4,16 @@ A complete, stateless Sudoku game with MRV backtracking solver, uniqueness-check
 generation, an interactive mobile-friendly UI, high-score tracking and a Revert history —
 deployed as a Cloudflare Worker.
 
+## Screenshot
+
+![Sudoku game board](assets/screenshot.png)
+
+## Description
+
+A 9×9 Sudoku: a fresh unique puzzle is generated for the chosen difficulty, you fill in the
+grid cell by cell (or use Solve), and the worker verifies conflicts and win. Everything runs
+in the browser — the worker is stateless and serves the page and three JSON endpoints.
+
 ## Features
 
 - **Backtracking solver** — MRV (Minimum Remaining Values) heuristic
